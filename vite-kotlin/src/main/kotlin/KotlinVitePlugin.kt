@@ -8,7 +8,6 @@ import org.gradle.api.Project
 import org.gradle.api.file.Directory
 import org.gradle.api.provider.Provider
 import org.gradle.internal.extensions.stdlib.capitalized
-import org.gradle.kotlin.dsl.getByType
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import org.jetbrains.kotlin.gradle.plugin.KotlinTarget
 import org.jetbrains.kotlin.gradle.targets.js.dsl.KotlinJsTargetDsl
@@ -83,4 +82,4 @@ internal fun Project.viteBuildDistDir(targetName: String): Provider<Directory> =
  * Accesses the project's [KotlinViteConfig] extension.
  */
 val Project.kotlinViteConfig: KotlinViteConfig
-	get() = extensions.getByType<KotlinViteConfig>()
+	get() = extensions.getByType(KotlinViteConfig::class.java)
