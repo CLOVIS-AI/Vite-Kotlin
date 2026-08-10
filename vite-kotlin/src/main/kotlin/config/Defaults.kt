@@ -10,8 +10,8 @@ internal fun ViteConfig.defaultConfiguration() {
 	plugin("vite-plugin-commonjs", "viteCommonjs", "0.10.4")
 
 	// Needed for WasmJS output, to reload the page on Wasm file changes
-	// https://www.npmjs.com/package/vite-plugin-restart
-	plugin("vite-plugin-restart", "ViteRestart", "2.0.0", "{ reload: ['*.wasm'] }")
+	// https://www.npmjs.com/package/vite-plugin-live-reload
+	plugin("vite-plugin-live-reload", "liveReload", "3.1.0", "'*.wasm'")
 
 	// Cache directory inside node_modules directory of the current target
 	cacheDir.convention("../node_modules/.vite")
