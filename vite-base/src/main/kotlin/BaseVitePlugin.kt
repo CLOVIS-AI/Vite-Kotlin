@@ -3,7 +3,6 @@ package opensavvy.gradle.vite.base
 import opensavvy.gradle.vite.base.config.ViteConfig
 import org.gradle.api.Plugin
 import org.gradle.api.Project
-import org.gradle.kotlin.dsl.getByType
 
 class BaseVitePlugin : Plugin<Project> {
 
@@ -16,4 +15,4 @@ class BaseVitePlugin : Plugin<Project> {
  * Accesses the project's [ViteConfig] extension.
  */
 val Project.viteConfig: ViteConfig
-	get() = extensions.getByType<ViteConfig>()
+	get() = extensions.getByType(ViteConfig::class.java)

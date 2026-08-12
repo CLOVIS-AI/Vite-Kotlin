@@ -7,8 +7,8 @@ import org.gradle.api.file.DuplicatesStrategy
 import org.gradle.api.provider.Provider
 import org.gradle.internal.extensions.stdlib.capitalized
 import org.jetbrains.kotlin.gradle.plugin.KotlinTarget
-import org.jetbrains.kotlin.gradle.targets.js.ir.DefaultIncrementalSyncTask
 import java.nio.file.Files
+import java.nio.file.LinkOption
 import java.nio.file.Path
 import kotlin.io.path.deleteExisting
 import kotlin.io.path.exists
@@ -37,12 +37,12 @@ internal fun createCopyTask(project: Project, name: String, sourceTask: String, 
 			val nodeModules = Path.of(destination.get().asFile.absolutePath, "node_modules")
 			val realNodeModules = Path.of(rootBuildDir.dir("${targetType}/node_modules").get().asFile.absolutePath)
 
-			if (nodeModules.exists() && nodeModules.isSymbolicLink() && nodeModules.readSymbolicLink() != realNodeModules) {
-				// it exists, but doesn't point to the correct place
+			if (nodeModules.isSymbolicLink() && nodeModules.readSymbolicLink() != realNodeModules) {
+				// it exists (possibly dangling, if the project was moved), but doesn't point to the correct place
 				nodeModules.deleteExisting()
 			}
 
-			if (!nodeModules.exists()) {
+			if (!nodeModules.exists(LinkOption.NOFOLLOW_LINKS)) {
 				Files.createSymbolicLink(
 					nodeModules,
 					realNodeModules,

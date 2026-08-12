@@ -2,7 +2,6 @@ package opensavvy.gradle.vite.kotlin.tasks
 
 import opensavvy.gradle.vite.base.config.ViteConfig
 import org.gradle.api.Project
-import org.gradle.kotlin.dsl.getByName
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import org.jetbrains.kotlin.gradle.plugin.KotlinTarget
@@ -19,7 +18,7 @@ internal fun configureFiltering(project: Project, vitePrefix: String, target: Ko
 		else kotlin.js().outputModuleName.get()
 		val jsFileExtension = (target.compilations.getByName("main") as KotlinJsCompilation).fileExtension.get()
 		val jsFileName = "$moduleName.$jsFileExtension"
-		project.tasks.getByName("${vitePrefix}CompileKotlinDev", CustomIncrementalSyncTask::class) {
+		project.tasks.named("${vitePrefix}CompileKotlinDev", CustomIncrementalSyncTask::class.java) {
 			addFilter {
 				if (name == "index.html") {
 					filter { s ->
@@ -29,7 +28,7 @@ internal fun configureFiltering(project: Project, vitePrefix: String, target: Ko
 				}
 			}
 		}
-		project.tasks.getByName("${vitePrefix}CompileKotlinProd", CustomIncrementalSyncTask::class) {
+		project.tasks.named("${vitePrefix}CompileKotlinProd", CustomIncrementalSyncTask::class.java) {
 			addFilter {
 				if (name == "index.html") {
 					filter { s ->

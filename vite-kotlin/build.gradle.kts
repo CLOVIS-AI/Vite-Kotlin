@@ -6,9 +6,6 @@ plugins {
 	alias(opensavvyConventions.plugins.kotlin.abstractLibrary)
 	alias(libsCommon.plugins.testBalloon)
 	id("org.jetbrains.kotlin.plugin.power-assert")
-
-	`kotlin-dsl`
-	`java-gradle-plugin`
 }
 
 repositories {

@@ -9,9 +9,8 @@ import opensavvy.gradle.vite.kotlin.viteBuildProdDir
 import org.gradle.api.Project
 import org.gradle.api.tasks.CacheableTask
 import org.gradle.api.tasks.Internal
+import org.gradle.api.tasks.TaskProvider
 import org.gradle.internal.extensions.stdlib.capitalized
-import org.gradle.kotlin.dsl.getByType
-import org.gradle.kotlin.dsl.getValue
 import org.gradle.process.ExecOperations
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
@@ -38,7 +37,7 @@ abstract class KotlinViteExec @Inject constructor(
 	@get:Internal
 	override val compilation: KotlinJsIrCompilation
 		get() {
-			val extension = project.extensions.getByType<KotlinMultiplatformExtension>()
+			val extension = project.extensions.getByType(KotlinMultiplatformExtension::class.java)
 			val targetDsl = if (targetType == "js") extension.js() else extension.wasmJs()
 			return targetDsl.compilations.getByName(KotlinCompilation.MAIN_COMPILATION_NAME)
 		}
@@ -71,55 +70,49 @@ abstract class KotlinViteExec @Inject constructor(
 }
 
 internal fun createExecTasks(project: Project, vitePrefix: String, target: KotlinTarget) {
-	val configureDev: WriteConfig by project.tasks.named("${vitePrefix}ConfigureDev")
-	val configureProd: WriteConfig by project.tasks.named("${vitePrefix}ConfigureProd")
+	val configureDev: TaskProvider<WriteConfig> = project.tasks.named("${vitePrefix}ConfigureDev", WriteConfig::class.java)
+	val configureProd: TaskProvider<WriteConfig> = project.tasks.named("${vitePrefix}ConfigureProd", WriteConfig::class.java)
 	val targetName = target.name
 	val targetType = if (target.targetName == "wasmJs") "wasm" else "js"
 
-	project.tasks.register("${vitePrefix}Build", KotlinViteExec::class.java, targetName, targetType).apply {
-		configure {
-			description = "Builds the production variant of the project"
-			dependsOn(configureProd, "${vitePrefix}CompileProd")
+	project.tasks.register("${vitePrefix}Build", KotlinViteExec::class.java, targetName, targetType).configure {
+		description = "Builds the production variant of the project"
+		dependsOn(configureProd, "${vitePrefix}CompileProd")
 
-			command.set("build")
+		command.set("build")
 
-			config.setDefaultsFrom(configureProd.config)
+		config.setDefaultsFrom(configureProd.get().config)
 
-			config.root.set(project.viteBuildProdDir(targetName).map { it.dir("kotlin") })
-			configurationFile.set(configureProd.configurationFile)
-			outputs.dir(project.viteBuildDistDir(targetName))
-		}
+		config.root.set(project.viteBuildProdDir(targetName).map { it.dir("kotlin") })
+		configurationFile.set(configureProd.get().configurationFile)
+		outputs.dir(project.viteBuildDistDir(targetName))
 	}
 
-	project.tasks.register("${vitePrefix}Preview", KotlinViteExec::class.java, targetName, targetType).apply {
-		configure {
-			description = "Previews the production variant of the project"
-			dependsOn("${vitePrefix}Build")
+	project.tasks.register("${vitePrefix}Preview", KotlinViteExec::class.java, targetName, targetType).configure {
+		description = "Previews the production variant of the project"
+		dependsOn("${vitePrefix}Build")
 
-			command.set("preview")
+		command.set("preview")
 
-			config.setDefaultsFrom(configureProd.config)
+		config.setDefaultsFrom(configureProd.get().config)
 
-			config.root.set(project.viteBuildProdDir(targetName).map { it.dir("kotlin") })
-			configurationFile.set(configureProd.configurationFile)
-			outputs.dir(project.viteBuildDistDir(targetName))
-		}
+		config.root.set(project.viteBuildProdDir(targetName).map { it.dir("kotlin") })
+		configurationFile.set(configureProd.get().configurationFile)
+		outputs.dir(project.viteBuildDistDir(targetName))
 	}
 
-	project.tasks.register("${vitePrefix}Run", KotlinViteExec::class.java, targetName, targetType).apply {
-		configure {
-			description = "Hosts the development variant of the project"
-			dependsOn(configureDev, "${vitePrefix}CompileDev")
+	project.tasks.register("${vitePrefix}Run", KotlinViteExec::class.java, targetName, targetType).configure {
+		description = "Hosts the development variant of the project"
+		dependsOn(configureDev, "${vitePrefix}CompileDev")
 
-			config.setDefaultsFrom(configureDev.config)
+		config.setDefaultsFrom(configureDev.get().config)
 
-			config.root.set(project.viteBuildDevDir(targetName).map { it.dir("kotlin") })
-			configurationFile.set(configureDev.configurationFile)
+		config.root.set(project.viteBuildDevDir(targetName).map { it.dir("kotlin") })
+		configurationFile.set(configureDev.get().configurationFile)
 
-			inputs.property("server.host", config.server.host)
-			inputs.property("server.port", config.server.port)
-			inputs.property("server.strictPort", config.server.strictPort)
-		}
+		inputs.property("server.host", config.server.host)
+		inputs.property("server.port", config.server.port)
+		inputs.property("server.strictPort", config.server.strictPort)
 	}
 
 	project.tasks.named("assemble") {

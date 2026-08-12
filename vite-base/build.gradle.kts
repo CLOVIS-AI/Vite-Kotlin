@@ -2,9 +2,6 @@ plugins {
 	alias(opensavvyConventions.plugins.base)
 	alias(opensavvyConventions.plugins.plugin)
 	alias(opensavvyConventions.plugins.kotlin.abstractLibrary)
-
-	`kotlin-dsl`
-	`java-gradle-plugin`
 }
 
 repositories {

@@ -1,5 +1,5 @@
 plugins {
-	kotlin("multiplatform") version "2.1.20"
+	kotlin("multiplatform") version "2.4.10"
 
 	// List of releases: https://gitlab.com/opensavvy/kotlin-vite/-/releases
 	id("dev.opensavvy.vite.kotlin") // version "REPLACE THIS"
