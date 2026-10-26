@@ -102,17 +102,19 @@ abstract class ViteExec @Inject constructor(
 
 	@TaskAction
 	fun execute() {
+		val workDir = File(workingDirectory.get())
+
 		process.exec {
 			commandLine(
 				nodePath.get().asFile.absolutePath,
 				vitePath.get().asFile.absolutePath,
 				command.get(),
 				"-c",
-				configurationFile.get().asFile.relativeTo(File(workingDirectory.get())),
+				configurationFile.get().asFile.relativeTo(workDir),
 				*arguments.get().toTypedArray(),
 			)
 
-			workingDir(workingDirectory.get())
+			workingDir(workDir)
 		}
 	}
 }
