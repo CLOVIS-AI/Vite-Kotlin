@@ -12,7 +12,6 @@ import org.gradle.api.tasks.Internal
 import org.gradle.api.tasks.TaskProvider
 import org.gradle.internal.extensions.stdlib.capitalized
 import org.gradle.process.ExecOperations
-import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilation
 import org.jetbrains.kotlin.gradle.plugin.KotlinTarget
@@ -33,7 +32,6 @@ abstract class KotlinViteExec @Inject constructor(
 	process: ExecOperations, targetName: String, private val targetType: String,
 ) : ViteExec(process), RequiresNpmDependencies {
 
-	@OptIn(ExperimentalWasmDsl::class)
 	@get:Internal
 	override val compilation: KotlinJsIrCompilation
 		get() {
