@@ -102,7 +102,7 @@ If you experience a problem not listed here, take a look in the [known issues](h
 
 The Kotlin Gradle plugin automatically downloads a version of Node. However, Vite may require a newer version than the default selected by the Kotlin Gradle plugin.
 
-You can override the Node version by adding this to **the root `build.gradle.kts` file**:
+You can override the Node version by adding this to **every module that uses the Vite plugin**:
 
 === "JS"
 
