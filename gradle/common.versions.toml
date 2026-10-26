@@ -7,6 +7,8 @@
 # https://kotlinlang.org/docs/releases.html#release-details
 kotlin = "2.5.0"
 
+kgp = "2.5.0-Beta2"
+
 # https://github.com/google/ksp/releases
 ksp = "2.3.15"
 
@@ -56,6 +58,8 @@ compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "
 testBalloon = { id = "de.infix.testBalloon", version.ref = "testBalloon" }
 
 [libraries]
+kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kgp" }
+
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
 kotlin-test-junit5 = { module = "org.jetbrains.kotlin:kotlin-test-junit5", version.ref = "kotlin" }
 

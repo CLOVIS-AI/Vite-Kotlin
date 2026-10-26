@@ -22,7 +22,7 @@ gradlePlugin {
 }
 
 dependencies {
-	implementation("org.jetbrains.kotlin:kotlin-gradle-plugin:${libsCommon.versions.kotlin.get()}")
+	compileOnly(libsCommon.kotlin.gradle.plugin)
 
 	api(projects.viteBase)
 
