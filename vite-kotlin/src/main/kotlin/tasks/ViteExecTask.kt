@@ -20,7 +20,7 @@ import org.jetbrains.kotlin.gradle.targets.js.NpmPackageVersion
 import org.jetbrains.kotlin.gradle.targets.js.RequiredKotlinJsDependency
 import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrCompilation
 import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsPlugin
-import org.jetbrains.kotlin.gradle.targets.js.npm.RequiresNpmDependenciesTask
+import org.jetbrains.kotlin.gradle.targets.js.npm.RequiresNpmDependencies
 import java.io.File
 import javax.inject.Inject
 
@@ -31,7 +31,7 @@ import javax.inject.Inject
 @CacheableTask
 abstract class KotlinViteExec @Inject constructor(
 	process: ExecOperations, targetName: String, private val targetType: String,
-) : ViteExec(process), RequiresNpmDependenciesTask {
+) : ViteExec(process), RequiresNpmDependencies {
 
 	@OptIn(ExperimentalWasmDsl::class)
 	@get:Internal
