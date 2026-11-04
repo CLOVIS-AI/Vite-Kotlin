@@ -49,6 +49,9 @@ abstract class KotlinViteExec @Inject constructor(
 				NpmPackageVersion(it.packageName, it.version)
 			})
 
+	@Internal
+	override fun getPath(): String = super<ViteExec>.getPath()
+
 	init {
 		val kotlinNodeJsSetup = if (targetType == "js") "kotlinNodeJsSetup" else "kotlinWasmNodeJsSetup"
 		val kotlinNpmInstall = if (targetType == "js") ":kotlinNpmInstall" else ":kotlinWasmNpmInstall"
