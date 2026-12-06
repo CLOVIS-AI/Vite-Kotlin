@@ -5,28 +5,28 @@
 [versions]
 
 # https://kotlinlang.org/docs/releases.html#release-details
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 
 # https://github.com/google/ksp/releases
-ksp = "2.3.12"
+ksp = "2.3.15"
 
 # https://github.com/kotest/kotest/releases
-kotest = "6.2.5"
+kotest = "6.2.7"
 
 # https://github.com/infix-de/testBalloon/releases
-testBalloon = "1.1.0"
+testBalloon = "1.2.1"
 
 # https://gitlab.com/opensavvy/groundwork/pedestal/-/releases
 pedestal = "3.2.2"
 
 # https://prepared.opensavvy.dev/news
-prepared = "2.6.0"
+prepared = "2.7.0"
 
 # https://spine.opensavvy.dev/news
 spine = "0.12.2"
 
 # https://ktmongo.opensavvy.dev/news
-ktmongo = "0.33.0"
+ktmongo = "0.34.0"
 
 # https://gitlab.com/opensavvy/telegram-bot/-/releases
 telegram-bot = "0.3.1"
