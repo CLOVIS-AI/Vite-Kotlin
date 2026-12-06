@@ -20,7 +20,7 @@ testBalloon = "1.2.1"
 pedestal = "3.2.2"
 
 # https://prepared.opensavvy.dev/news
-prepared = "2.6.0"
+prepared = "2.7.0"
 
 # https://spine.opensavvy.dev/news
 spine = "0.12.2"
