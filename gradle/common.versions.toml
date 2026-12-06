@@ -11,7 +11,7 @@ kotlin = "2.5.0"
 ksp = "2.3.15"
 
 # https://github.com/kotest/kotest/releases
-kotest = "6.2.5"
+kotest = "6.2.7"
 
 # https://github.com/infix-de/testBalloon/releases
 testBalloon = "1.1.0"
