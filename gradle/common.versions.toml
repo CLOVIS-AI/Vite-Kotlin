@@ -14,7 +14,7 @@ ksp = "2.3.15"
 kotest = "6.2.7"
 
 # https://github.com/infix-de/testBalloon/releases
-testBalloon = "1.1.0"
+testBalloon = "1.2.1"
 
 # https://gitlab.com/opensavvy/groundwork/pedestal/-/releases
 pedestal = "3.2.2"
