@@ -1,8 +1,11 @@
 package opensavvy.gradle.vite.base.tasks
 
+import opensavvy.gradle.vite.base.config.ViteBuildConfig
 import opensavvy.gradle.vite.base.config.ViteConfig
 import opensavvy.gradle.vite.base.viteConfig
 import org.gradle.api.DefaultTask
+import org.gradle.api.file.ConfigurableFileCollection
+import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.RegularFile
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.ListProperty
@@ -19,7 +22,8 @@ import javax.inject.Inject
  * ```kotlin
  * tasks.register("viteBuild", ViteExec::class) {
  *     command.set("build")
- *     workingDirectory.set(project.layout.buildDirectory.dir("foo").asFile.toString())
+ *     workingDirectory.set(project.layout.buildDirectory.dir("foo").get().asFile.absolutePath)
+ *     outputDirectory.set(project.layout.buildDirectory.dir("dist"))
  *
  *     nodePath.set("…path to your Node installation…")
  *     vitePath.set("…path to your Vite installation…")
@@ -68,15 +72,34 @@ abstract class ViteExec @Inject constructor(
 	/**
 	 * The directory in which the command will be executed.
 	 */
-	@get:Input
+	@get:Internal
 	abstract val workingDirectory: Property<String>
 
 	/**
-	 * The path to the `vite.config.js` file.
+	 * The files processed by Vite.
+	 *
+	 * By default, the contents of the [workingDirectory].
+	 */
+	@get:InputFiles
+	@get:PathSensitive(PathSensitivity.RELATIVE)
+	@get:IgnoreEmptyDirectories
+	abstract val sources: ConfigurableFileCollection
+
+	/**
+	 * The path to the `vite.config.mjs` file.
 	 */
 	@get:InputFile
 	@get:PathSensitive(PathSensitivity.RELATIVE)
 	abstract val configurationFile: RegularFileProperty
+
+	/**
+	 * The directory in which Vite writes its results.
+	 *
+	 * By default, [ViteBuildConfig.outDir].
+	 */
+	@get:OutputDirectory
+	@get:Optional
+	abstract val outputDirectory: DirectoryProperty
 
 	/**
 	 * The Vite configuration.
@@ -92,10 +115,9 @@ abstract class ViteExec @Inject constructor(
 		config.setDefaultsFrom(project.viteConfig)
 		configurationFile.convention(config.root.map { "$it/vite.config.js" }.map { RegularFile { File(it) } })
 		workingDirectory.convention(config.root.map { it.asFile.absolutePath })
+		outputDirectory.convention(config.build.outDir)
 
-		inputs.property("vite_version", config.version)
-
-		inputs.dir(workingDirectory)
+		sources.from(workingDirectory)
 	}
 
 	fun config(block: ViteConfig.() -> Unit) = config.apply(block)
