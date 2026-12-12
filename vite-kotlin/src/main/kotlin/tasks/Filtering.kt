@@ -19,6 +19,13 @@ internal fun configureFiltering(project: Project, vitePrefix: String, target: Ko
 		val jsFileExtension = (target.compilations.getByName("main") as KotlinJsCompilation).fileExtension.get()
 		val jsFileName = "$moduleName.$jsFileExtension"
 		project.tasks.named("${vitePrefix}CompileKotlinDev", CustomIncrementalSyncTask::class.java) {
+			filterInputs.putAll(
+				mapOf(
+					"autoRewriteIndex.mode" to "dev",
+					"autoRewriteIndex.moduleName" to moduleName,
+					"autoRewriteIndex.jsFileName" to jsFileName,
+				)
+			)
 			addFilter {
 				if (name == "index.html") {
 					filter { s ->
@@ -29,6 +36,13 @@ internal fun configureFiltering(project: Project, vitePrefix: String, target: Ko
 			}
 		}
 		project.tasks.named("${vitePrefix}CompileKotlinProd", CustomIncrementalSyncTask::class.java) {
+			filterInputs.putAll(
+				mapOf(
+					"autoRewriteIndex.mode" to "prod",
+					"autoRewriteIndex.moduleName" to moduleName,
+					"autoRewriteIndex.jsFileName" to jsFileName,
+				)
+			)
 			addFilter {
 				if (name == "index.html") {
 					filter { s ->

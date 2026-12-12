@@ -3,8 +3,11 @@ package opensavvy.gradle.vite.base.config
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.Property
+import org.gradle.api.provider.Provider
+import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.Internal
 import org.gradle.api.tasks.Nested
+import org.gradle.api.tasks.Optional
 import org.intellij.lang.annotations.Language
 
 /**
@@ -52,6 +55,23 @@ interface ViteConfig {
 		server.proxies.convention(other.server.proxies)
 	}
 
+	fun setDefaultsFrom(other: Provider<out ViteConfig>) {
+		version.convention(other.flatMap { it.version })
+		root.convention(other.flatMap { it.root })
+		autoRewriteIndex.convention(other.flatMap { it.autoRewriteIndex })
+		base.convention(other.flatMap { it.base })
+		plugins.convention(other.flatMap { it.plugins })
+		publicDir.convention(other.flatMap { it.publicDir })
+		cacheDir.convention(other.flatMap { it.cacheDir })
+		build.target.convention(other.flatMap { it.build.target })
+		build.modulePreload.convention(other.flatMap { it.build.modulePreload })
+		build.outDir.convention(other.flatMap { it.build.outDir })
+		server.host.convention(other.flatMap { it.server.host })
+		server.port.convention(other.flatMap { it.server.port })
+		server.strictPort.convention(other.flatMap { it.server.strictPort })
+		server.proxies.convention(other.flatMap { it.server.proxies })
+	}
+
 	/**
 	 * The version of the Vite package used by this build.
 	 *
@@ -67,7 +87,8 @@ interface ViteConfig {
 	 *
 	 * - [List of versions](https://www.npmjs.com/package/vite?activeTab=versions).
 	 */
-	@get:Internal
+	@get:Input
+	@get:Optional
 	val version: Property<String>
 
 	/**
@@ -126,7 +147,8 @@ interface ViteConfig {
 	 * - [Official documentation](https://vitejs.dev/config/shared-options.html#base)
 	 * - [Setting the public base path](https://vitejs.dev/guide/build.html#public-base-path)
 	 */
-	@get:Internal
+	@get:Input
+	@get:Optional
 	val base: Property<String>
 
 	/**
@@ -136,7 +158,8 @@ interface ViteConfig {
 	 *
 	 * For more information on plugins, see [ExternalVitePlugin].
 	 */
-	@get:Internal
+	@get:Input
+	@get:Optional
 	val plugins: ListProperty<ExternalVitePlugin>
 
 	/**
@@ -226,7 +249,8 @@ interface ViteConfig {
 	 *
 	 * The value can be either an absolute file system path or a path relative to the project [root].
 	 */
-	@get:Internal
+	@get:Input
+	@get:Optional
 	val publicDir: Property<String>
 
 	/**
@@ -235,7 +259,8 @@ interface ViteConfig {
 	 *
 	 * The value can be either an absolute file system path or a path relative to project [root].
 	 */
-	@get:Internal
+	@get:Input
+	@get:Optional
 	val cacheDir: Property<String>
 
 	/**

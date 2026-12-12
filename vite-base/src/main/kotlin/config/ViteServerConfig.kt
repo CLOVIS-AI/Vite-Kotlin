@@ -2,7 +2,8 @@ package opensavvy.gradle.vite.base.config
 
 import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.Property
-import org.gradle.api.tasks.Internal
+import org.gradle.api.tasks.Input
+import org.gradle.api.tasks.Optional
 import org.intellij.lang.annotations.Language
 
 /**
@@ -38,7 +39,8 @@ interface ViteServerConfig {
 	 * - [Official documentation](https://vite.dev/config/server-options.html#server-host)
 	 * - When using the WSL, see [the documentation](https://learn.microsoft.com/en-us/windows/wsl/networking#accessing-a-wsl-2-distribution-from-your-local-area-network-lan).
 	 */
-	@get:Internal
+	@get:Input
+	@get:Optional
 	val host: Property<String>
 
 	/**
@@ -61,7 +63,8 @@ interface ViteServerConfig {
 	 *
 	 * - [Official documentation](https://vite.dev/config/server-options.html#server-port)
 	 */
-	@get:Internal
+	@get:Input
+	@get:Optional
 	val port: Property<Int>
 
 	/**
@@ -81,7 +84,8 @@ interface ViteServerConfig {
 	 *
 	 * - [Official documentation](https://vite.dev/config/server-options.html#server-strictport)
 	 */
-	@get:Internal
+	@get:Input
+	@get:Optional
 	val strictPort: Property<Boolean>
 
 	/**
@@ -103,7 +107,8 @@ interface ViteServerConfig {
 	 *
 	 * @see ViteServerConfig.proxy
 	 */
-	@get:Internal
+	@get:Input
+	@get:Optional
 	val proxies: ListProperty<ProxyOptions>
 
 	/**

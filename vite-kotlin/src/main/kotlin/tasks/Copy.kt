@@ -1,11 +1,11 @@
 package opensavvy.gradle.vite.kotlin.tasks
 
 import opensavvy.gradle.vite.kotlin.KotlinVitePlugin
+import opensavvy.gradle.vite.kotlin.capitalized
 import org.gradle.api.Project
 import org.gradle.api.file.Directory
 import org.gradle.api.file.DuplicatesStrategy
 import org.gradle.api.provider.Provider
-import org.gradle.internal.extensions.stdlib.capitalized
 import org.jetbrains.kotlin.gradle.plugin.KotlinTarget
 import java.nio.file.Files
 import java.nio.file.LinkOption
@@ -33,19 +33,29 @@ internal fun createCopyTask(project: Project, name: String, sourceTask: String, 
 		destinationDirectory.set(destination.map { it.dir("kotlin").asFile })
 		duplicatesStrategy = DuplicatesStrategy.WARN
 
-		doLast {
-			val nodeModules = Path.of(destination.get().asFile.absolutePath, "node_modules")
-			val realNodeModules = Path.of(rootBuildDir.dir("${targetType}/node_modules").get().asFile.absolutePath)
+		val nodeModules = destination.map { Path.of(it.asFile.absolutePath, "node_modules") }
+		val realNodeModules = rootBuildDir.dir("${targetType}/node_modules").map { Path.of(it.asFile.absolutePath) }
 
-			if (nodeModules.isSymbolicLink() && nodeModules.readSymbolicLink() != realNodeModules) {
-				// it exists (possibly dangling, if the project was moved), but doesn't point to the correct place
-				nodeModules.deleteExisting()
+		outputs.upToDateWhen {
+			val link = nodeModules.get()
+			when {
+				link.isSymbolicLink() -> link.readSymbolicLink() == realNodeModules.get()
+				else -> link.exists(LinkOption.NOFOLLOW_LINKS)
+			}
+		}
+
+		doLast {
+			val link = nodeModules.get()
+			val real = realNodeModules.get()
+
+			if (link.isSymbolicLink() && link.readSymbolicLink() != real) {
+				link.deleteExisting()
 			}
 
-			if (!nodeModules.exists(LinkOption.NOFOLLOW_LINKS)) {
+			if (!link.exists(LinkOption.NOFOLLOW_LINKS)) {
 				Files.createSymbolicLink(
-					nodeModules,
-					realNodeModules,
+					link,
+					real,
 				)
 			}
 		}

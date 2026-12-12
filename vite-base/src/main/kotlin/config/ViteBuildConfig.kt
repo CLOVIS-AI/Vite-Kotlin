@@ -2,7 +2,9 @@ package opensavvy.gradle.vite.base.config
 
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.provider.Property
+import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.Internal
+import org.gradle.api.tasks.Optional
 
 /**
  * Rollup configuration.
@@ -36,7 +38,8 @@ interface ViteBuildConfig {
 	 *
 	 * - [Official documentation](https://vitejs.dev/config/build-options.html#build-target)
 	 */
-	@get:Internal
+	@get:Input
+	@get:Optional
 	val target: Property<String>
 
 	/**
@@ -58,7 +61,8 @@ interface ViteBuildConfig {
 	 *
 	 * - [Official documentation](https://vitejs.dev/config/build-options.html#build-modulepreload)
 	 */
-	@get:Internal
+	@get:Input
+	@get:Optional
 	val modulePreload: Property<Boolean>
 
 	/**
