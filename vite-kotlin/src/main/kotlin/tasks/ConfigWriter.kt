@@ -2,11 +2,11 @@ package opensavvy.gradle.vite.kotlin.tasks
 
 import opensavvy.gradle.vite.base.tasks.WriteConfig
 import opensavvy.gradle.vite.kotlin.KotlinVitePlugin
+import opensavvy.gradle.vite.kotlin.capitalized
 import opensavvy.gradle.vite.kotlin.viteBuildDevDir
 import opensavvy.gradle.vite.kotlin.viteBuildDistDir
 import opensavvy.gradle.vite.kotlin.viteBuildProdDir
 import org.gradle.api.Project
-import org.gradle.internal.extensions.stdlib.capitalized
 
 internal fun createConfigWriterTasks(project: Project, vitePrefix: String, targetName: String) {
 	project.tasks.register("${vitePrefix}ConfigureDev", WriteConfig::class.java) {

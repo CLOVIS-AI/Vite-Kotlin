@@ -7,7 +7,6 @@ import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.file.Directory
 import org.gradle.api.provider.Provider
-import org.gradle.internal.extensions.stdlib.capitalized
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import org.jetbrains.kotlin.gradle.plugin.KotlinTarget
 import org.jetbrains.kotlin.gradle.targets.js.dsl.KotlinJsTargetDsl
@@ -83,3 +82,6 @@ internal fun Project.viteBuildDistDir(targetName: String): Provider<Directory> =
  */
 val Project.kotlinViteConfig: KotlinViteConfig
 	get() = extensions.getByType(KotlinViteConfig::class.java)
+
+internal fun String.capitalized(): String =
+	replaceFirstChar(Char::uppercaseChar)
