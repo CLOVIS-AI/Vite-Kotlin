@@ -21,13 +21,24 @@ gradlePlugin {
 	}
 }
 
+val testPlugin = configurations.create("testPlugin") {
+	isCanBeConsumed = false
+	isCanBeResolved = true
+}
+
 dependencies {
 	compileOnly(libsCommon.kotlin.gradle.plugin)
+	add(testPlugin.name, libsCommon.kotlin.gradle.plugin)
 
 	api(projects.viteBase)
 
 	testImplementation(libsCommon.opensavvy.prepared.testBalloon)
 	testImplementation(libsCommon.opensavvy.prepared.gradle)
+}
+
+tasks.named<PluginUnderTestMetadata>("pluginUnderTestMetadata") {
+	// Add KGP to the TestKit tests without adding an implementation dependency on it
+	pluginClasspath.from(testPlugin)
 }
 
 library {
