@@ -3,14 +3,14 @@ package opensavvy.gradle.vite.kotlin.tasks
 import opensavvy.gradle.vite.base.tasks.ViteExec
 import opensavvy.gradle.vite.base.tasks.WriteConfig
 import opensavvy.gradle.vite.kotlin.KotlinVitePlugin
+import opensavvy.gradle.vite.kotlin.capitalized
 import opensavvy.gradle.vite.kotlin.viteBuildDevDir
-import opensavvy.gradle.vite.kotlin.viteBuildDistDir
 import opensavvy.gradle.vite.kotlin.viteBuildProdDir
 import org.gradle.api.Project
-import org.gradle.api.tasks.CacheableTask
-import org.gradle.api.tasks.Internal
-import org.gradle.api.tasks.TaskProvider
-import org.gradle.internal.extensions.stdlib.capitalized
+import org.gradle.api.file.ConfigurableFileCollection
+import org.gradle.api.file.Directory
+import org.gradle.api.provider.Property
+import org.gradle.api.tasks.*
 import org.gradle.process.ExecOperations
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilation
@@ -50,6 +50,26 @@ abstract class KotlinViteExec @Inject constructor(
 	@Internal
 	override fun getPath(): String = super<ViteExec>.getPath()
 
+	/**
+	 * The lock files of the NPM installation used to run Vite.
+	 *
+	 * [vitePath] only points to Vite's entry point. The lock files capture the exact versions
+	 * of Vite, its plugins and their transitive dependencies, so changing any of them re-runs this task.
+	 * Files that don't exist (e.g. `yarn.lock` when using NPM) are ignored.
+	 */
+	@get:InputFiles
+	@get:PathSensitive(PathSensitivity.NAME_ONLY)
+	abstract val lockFiles: ConfigurableFileCollection
+
+	/**
+	 * The version of Node used to run Vite, as configured in the Kotlin plugin.
+	 *
+	 * [nodePath] cannot be an input (see KT-78612), so the version is tracked instead.
+	 */
+	@get:Input
+	@get:Optional
+	abstract val nodeVersion: Property<String>
+
 	init {
 		val kotlinNodeJsSetup = if (targetType == "js") "kotlinNodeJsSetup" else "kotlinWasmNodeJsSetup"
 		val kotlinNpmInstall = if (targetType == "js") ":kotlinNpmInstall" else ":kotlinWasmNpmInstall"
@@ -59,6 +79,10 @@ abstract class KotlinViteExec @Inject constructor(
 		nodePath.set {
 			File(NodeJsPlugin.apply(project.rootProject).executable.get())
 		}
+		nodeVersion.set(NodeJsPlugin.apply(project.rootProject).version)
+
+		val npmProjectDir = project.rootProject.layout.buildDirectory.dir(targetType)
+		lockFiles.from(npmProjectDir.map { it.file("yarn.lock") }, npmProjectDir.map { it.file("package-lock.json") })
 
 		// In theory, we should be able to access the Vite path via:
 		//     File(compilation.npmProject.require("vite"))
@@ -82,11 +106,10 @@ internal fun createExecTasks(project: Project, vitePrefix: String, target: Kotli
 
 		command.set("build")
 
-		config.setDefaultsFrom(configureProd.get().config)
+		config.setDefaultsFrom(configureProd.map { it.config })
 
 		config.root.set(project.viteBuildProdDir(targetName).map { it.dir("kotlin") })
-		configurationFile.set(configureProd.get().configurationFile)
-		outputs.dir(project.viteBuildDistDir(targetName))
+		configurationFile.set(configureProd.flatMap { it.configurationFile })
 	}
 
 	project.tasks.register("${vitePrefix}Preview", KotlinViteExec::class.java, targetName, targetType).configure {
@@ -95,25 +118,27 @@ internal fun createExecTasks(project: Project, vitePrefix: String, target: Kotli
 
 		command.set("preview")
 
-		config.setDefaultsFrom(configureProd.get().config)
+		config.setDefaultsFrom(configureProd.map { it.config })
 
 		config.root.set(project.viteBuildProdDir(targetName).map { it.dir("kotlin") })
-		configurationFile.set(configureProd.get().configurationFile)
-		outputs.dir(project.viteBuildDistDir(targetName))
+		configurationFile.set(configureProd.flatMap { it.configurationFile })
+
+		// This task serves the outputs of viteBuild, it doesn't produce anything
+		outputDirectory.convention(null as Directory?)
+		doNotTrackState("Starts the Vite preview server, which runs until it is stopped")
 	}
 
 	project.tasks.register("${vitePrefix}Run", KotlinViteExec::class.java, targetName, targetType).configure {
 		description = "Hosts the development variant of the project"
 		dependsOn(configureDev, "${vitePrefix}CompileDev")
 
-		config.setDefaultsFrom(configureDev.get().config)
+		config.setDefaultsFrom(configureDev.map { it.config })
 
 		config.root.set(project.viteBuildDevDir(targetName).map { it.dir("kotlin") })
-		configurationFile.set(configureDev.get().configurationFile)
+		configurationFile.set(configureDev.flatMap { it.configurationFile })
 
-		inputs.property("server.host", config.server.host)
-		inputs.property("server.port", config.server.port)
-		inputs.property("server.strictPort", config.server.strictPort)
+		outputDirectory.convention(null as Directory?)
+		doNotTrackState("Starts the Vite development server, which runs until it is stopped")
 	}
 
 	project.tasks.named("assemble") {
