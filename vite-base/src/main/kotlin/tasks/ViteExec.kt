@@ -113,7 +113,7 @@ abstract class ViteExec @Inject constructor(
 		command.convention("")
 		arguments.convention(emptyList())
 		config.setDefaultsFrom(project.viteConfig)
-		configurationFile.convention(config.root.map { "$it/vite.config.js" }.map { RegularFile { File(it) } })
+		configurationFile.convention(config.root.map { "$it/vite.config.mjs" }.map { RegularFile { File(it) } })
 		workingDirectory.convention(config.root.map { it.asFile.absolutePath })
 		outputDirectory.convention(config.build.outDir)
 
