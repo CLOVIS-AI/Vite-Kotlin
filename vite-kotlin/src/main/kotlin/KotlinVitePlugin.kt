@@ -37,7 +37,7 @@ class KotlinVitePlugin : Plugin<Project> {
 				description = "Compiles the project and collects dependencies for the production variant"
 				dependsOn("${vitePrefix}CompileKotlinProd")
 			}
-			configureDependencies(target, config, kotlinTarget.name)
+			configureDependencies(target, config.version, config.plugins, kotlinTarget.name)
 			createDumpTask(target, "${dumpPrefix}ViteConfiguration", config, kotlinTarget.name)
 			createCopyTask(target, "${vitePrefix}CompileKotlinDev", "compileDevelopmentExecutableKotlin${kotlinTarget.name.capitalized()}", target.viteBuildDevDir(kotlinTarget.name), kotlinTarget)
 			val productionSuffix = if (kotlinTarget.targetName == "wasmJs") "Optimize" else ""
