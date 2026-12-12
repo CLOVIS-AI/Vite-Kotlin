@@ -11,6 +11,8 @@ import org.gradle.api.file.CopySpec
 import org.gradle.api.file.FileCopyDetails
 import org.gradle.api.file.FileSystemOperations
 import org.gradle.api.model.ObjectFactory
+import org.gradle.api.provider.MapProperty
+import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.TaskAction
 import org.gradle.work.ChangeType
 import org.gradle.work.DisableCachingByDefault
@@ -20,7 +22,7 @@ import org.jetbrains.kotlin.gradle.tasks.IncrementalSyncTask
 import java.io.File
 import javax.inject.Inject
 
-@DisableCachingByDefault
+@DisableCachingByDefault(because = "Copying files locally is faster than downloading them from the build cache")
 abstract class CustomIncrementalSyncTask : DefaultTask(), IncrementalSyncTask {
 
 	@get:Inject
@@ -33,8 +35,26 @@ abstract class CustomIncrementalSyncTask : DefaultTask(), IncrementalSyncTask {
 
 	private val filters = mutableListOf<FileCopyDetails.() -> Unit>()
 
+	/**
+	 * The values that influence the filters registered with [addFilter].
+	 *
+	 * Gradle cannot track the behavior of lambdas, so filters must declare everything they depend on here.
+	 * Otherwise, changing a filter's configuration would not re-run this task.
+	 */
+	@get:Input
+	abstract val filterInputs: MapProperty<String, String>
+
+	/**
+	 * Registers a [filter] executed on each copied file.
+	 *
+	 * Every value the filter depends on must be declared in [filterInputs].
+	 */
 	fun addFilter(filter: FileCopyDetails.() -> Unit) {
 		filters.add(filter)
+	}
+
+	init {
+		filterInputs.convention(emptyMap())
 	}
 
 	@TaskAction
