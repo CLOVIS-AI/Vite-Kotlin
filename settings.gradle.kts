@@ -55,7 +55,7 @@ pluginManagement {
 }
 
 plugins {
-	id("dev.opensavvy.conventions.settings") version "2.4.3"
+	id("dev.opensavvy.conventions.settings") version "2.4.4"
 }
 
 include(
