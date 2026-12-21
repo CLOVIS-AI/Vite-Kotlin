@@ -26,7 +26,7 @@ prepared = "2.7.0"
 spine = "0.12.2"
 
 # https://ktmongo.opensavvy.dev/news
-ktmongo = "0.34.0"
+ktmongo = "0.35.0"
 
 # https://gitlab.com/opensavvy/telegram-bot/-/releases
 telegram-bot = "0.3.1"
